@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v3  # ← keep this original
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v3  # ← keep this original
         with:
           node-version: 16
 
@@ -32,7 +32,7 @@ jobs:
         run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
 
       - name: Cache core yarn cache
-        uses: actions/cache@v3
+        uses: dkb661924/test-cache-action@main    # ← ONLY this one changed
         id: core-yarn-cache
         with:
           path: ${{ steps.core-yarn-cache-dir-path.outputs.dir }}
